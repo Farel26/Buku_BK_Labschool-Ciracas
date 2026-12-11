@@ -40,7 +40,7 @@
   function keluar(pesan) {
     var s = siswa();
     if (s && s.token && !pesan) webApi("logout", { token: s.token }).catch(function () { });
-    simpanSesi(null);
+    simpanSesi(null); if (window.BK_AKUN) BK_AKUN.segarkanNav();
     $("fPin").value = ""; $("fErr").textContent = pesan || "";
     show("identitas");
   }
@@ -99,7 +99,7 @@
     err.textContent = ""; btn.disabled = true; btn.lastChild.textContent = "Memeriksa…";
     webApi("login", { email: email, pin: pin }).then(function (d) {
       if (!d || !d.ok) { err.textContent = (d && d.error) || "Email atau PIN belum cocok."; $("fPin").value = ""; $("fPin").focus(); return; }
-      simpanSesi({ token: d.token, nama: d.nama, kelas: d.kelas }); renderWho(); show("menu");
+      simpanSesi({ token: d.token, nama: d.nama, kelas: d.kelas }); renderWho(); if (window.BK_AKUN) BK_AKUN.segarkanNav(); show("menu");
     }).catch(function () { err.textContent = "Koneksi bermasalah. Cek internetmu, lalu coba lagi."; })
       .then(function () { btn.disabled = false; btn.lastChild.textContent = "Masuk"; });
   }

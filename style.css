@@ -294,3 +294,26 @@ select{font:inherit;font-size:var(--t4);padding:8px 10px;border-radius:12px;bord
 @keyframes jalan{to{transform:translateX(calc(-50% - 12px))}}
 @media (max-width:860px){.pita{margin-top:104px;padding-block:24px}}
 @media (prefers-reduced-motion:reduce){.pita{overflow-x:auto}.pita .jalur{animation:none}}
+
+/* akun siswa: nama di menu atas + gerbang login beranda */
+.nav ul li.nav-akun{display:flex;align-items:center;gap:10px;font-size:var(--t5);font-weight:600;color:var(--ink)}
+.nav-akun .linkbtn{font-size:var(--t5)}
+html.terkunci,html.terkunci body{overflow:hidden}
+.gerbang{position:fixed;inset:0;z-index:2147483000;background:var(--ground);overflow-y:auto;
+  padding-top:max(24px,env(safe-area-inset-top,0px));padding-bottom:max(24px,env(safe-area-inset-bottom,0px));
+  padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.gerbang-isi{min-height:100%;max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;align-items:center}
+.gerbang .g-logo{height:44px;width:auto}
+.gerbang h1{font-size:clamp(40px,5vw,72px)}
+.gerbang .g-siswa{width:100%;height:auto}
+#gErr{color:var(--bad);font-weight:600;font-size:var(--t5)}
+@media (max-width:860px){
+  .nav ul li.nav-akun{display:flex}
+  .nav ul li.nav-akun span{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nav ul:has(.nav-akun) li:not(.nav-akun){display:none}
+  .nav .merek{white-space:nowrap;gap:8px}
+  .nav .merek img{height:32px}
+  .nav ul li.nav-akun span{max-width:6.5em}
+  .gerbang-isi{grid-template-columns:minmax(0,1fr);gap:24px;align-content:start}
+  .gerbang .g-siswa{max-width:300px;justify-self:center}
+}

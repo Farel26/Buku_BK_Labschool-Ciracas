@@ -24,7 +24,7 @@
       if (tampak("#menu")) return "bab-menu";
       return null;
     },
-    syaratOtomatis: function () { return !tampak("#play") && !tampak("#kuis"); },
+    syaratOtomatis: function () { return !document.getElementById("gerbang") && !tampak("#play") && !tampak("#kuis"); },
     tur: {
       beranda: [
         { el: "#bab", judul: "Pilih babmu", teks: "Ada 6 bab dari Buku BK Kelas 7: Dunia SMP, AKM, Masa Remaja, Teman, NAPZA, serta Minat dan Bakat. Klik salah satu untuk mulai bermain." },
