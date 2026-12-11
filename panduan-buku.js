@@ -32,7 +32,7 @@
         { el: "#ruang-bk", judul: "Mau cerita langsung?", teks: "Kalau ada yang ingin kamu bicarakan, pintu ruang BK selalu terbuka. Datang langsung atau hubungi guru BK." }
       ],
       "bab-identitas": [
-        { el: "#identitas", judul: "Kenalan dulu", teks: "Tulis nama lengkap, kelas, dan nomor absen. Cukup sekali, data ini dipakai untuk semua bab." }
+        { el: "#identitas", judul: "Masuk dulu", teks: "Masuk dengan email dan PIN akun Web BK-mu. Nama dan kelasmu terisi otomatis dari akun itu." }
       ],
       "bab-menu": [
         { el: "#goRef", judul: "Kartu Refleksi", teks: "Kartu berisi pertanyaan dan tantangan untuk mengenal diri. Tulis jawabanmu lalu tekan Sudah kurefleksikan. Jawaban dikirim ke guru BK." },

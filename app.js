@@ -20,19 +20,36 @@
   }
   function shuffle(a) { a = a.slice(); for (var k = a.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var t = a[k]; a[k] = a[j]; a[j] = t; } return a; }
 
-  /* ---------- identitas siswa (diingat di perangkat ini saja) ---------- */
-  function getSiswa() { try { return JSON.parse(localStorage.getItem("bk_siswa") || "null"); } catch (e) { return null; } }
-  function setSiswa(s) { try { localStorage.setItem("bk_siswa", JSON.stringify(s)); } catch (e) { } window._siswa = s; }
-  function siswa() { return window._siswa || getSiswa(); }
+  /* ---------- akun siswa: masuk dengan akun Web BK Labscira ----------
+     Sesi disimpan di sessionStorage dengan kunci yang sama seperti Web BK (bk_siswa_sesi),
+     jadi siswa yang sudah masuk di Web BK pada tab yang sama langsung bisa main.
+     Menutup tab = keluar, supaya aman di komputer yang dipakai bergantian. */
+  var WEB = (CFG.BK_WEB_URL || "").trim(), SESI = "bk_siswa_sesi";
+  function bacaSesi() { try { return JSON.parse(sessionStorage.getItem(SESI) || "null"); } catch (e) { return null; } }
+  function simpanSesi(s) { try { s ? sessionStorage.setItem(SESI, JSON.stringify(s)) : sessionStorage.removeItem(SESI); } catch (e) { } window._siswa = s; }
+  function siswa() { return window._siswa || bacaSesi(); }
+  function webApi(action, extra) {
+    var body = { peran: "siswa", action: action };
+    for (var k in extra || {}) body[k] = extra[k];
+    return fetch(WEB, { method: "POST", body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+  }
   function renderWho() {
     var s = siswa(); if (!s) return;
-    document.querySelectorAll(".whoName").forEach(function (el) { el.textContent = s.nama + " · " + s.kelas + (s.absen ? " · No. " + s.absen : ""); });
+    document.querySelectorAll(".whoName").forEach(function (el) { el.textContent = s.nama + " · Kelas " + s.kelas; });
+  }
+  function keluar(pesan) {
+    var s = siswa();
+    if (s && s.token && !pesan) webApi("logout", { token: s.token }).catch(function () { });
+    simpanSesi(null);
+    $("fPin").value = ""; $("fErr").textContent = pesan || "";
+    show("identitas");
   }
 
   /* ---------- kirim ke Google Spreadsheet ---------- */
   function kirim(payload, statusEl) {
     var s = siswa();
-    payload.nama = s.nama; payload.kelas = s.kelas; payload.absen = s.absen || "";
+    payload.nama = s.nama; payload.kelas = s.kelas; payload.absen = "";
+    if (!/^7/.test(String(s.kelas))) { statusEl.className = "status wait"; statusEl.textContent = "Kamu bukan siswa kelas 7, jadi hasil ini tidak dicatat. Tetap boleh main, ya!"; return; }
     payload.bab = window.DECKS[KEY].b + " · " + window.DECKS[KEY].n; payload.babKey = KEY;
     if (!URL_OK) { statusEl.className = "status no"; statusEl.textContent = "Belum terhubung ke spreadsheet guru BK. Jawabanmu tidak terkirim."; return; }
     statusEl.className = "status wait"; statusEl.textContent = "Mengirim ke guru BK…";
@@ -64,17 +81,28 @@
     
     $("refInfo").textContent = D.c.length + " kartu tanya & tantangan untuk mengenal dirimu. Tidak ada jawaban benar atau salah.";
     if (!URL_OK) document.querySelectorAll(".cfgwarn").forEach(function (el) { el.hidden = false; });
-    var s = getSiswa();
-    if (s) { window._siswa = s; renderWho(); show("menu", true); } else show("identitas", true);
+    var s = bacaSesi();
+    if (s && s.token) {
+      window._siswa = s; renderWho(); show("menu", true);
+      if (WEB) webApi("cekSesi", { token: s.token }).then(function (d) {
+        if (d && d.ok) { s.nama = d.nama; s.kelas = d.kelas; simpanSesi(s); renderWho(); }
+        else if (d && d.auth === false) keluar("Sesimu sudah berakhir. Silakan masuk lagi.");
+      }).catch(function () { });
+    } else show("identitas", true);
   }
-  function simpanIdentitas(e) {
+  function masuk(e) {
     e.preventDefault();
-    var nama = $("fNama").value.trim(), kelas = $("fKelas").value.trim().toUpperCase(), absen = $("fAbsen").value.trim();
-    if (nama.length < 3) { $("fErr").textContent = "Tulis nama lengkapmu (minimal 3 huruf)."; return; }
-    if (!/^7/.test(kelas)) { $("fErr").textContent = "Tulis kelasmu, misalnya 7A."; return; }
-    setSiswa({ nama: nama, kelas: kelas, absen: absen }); renderWho(); show("menu");
+    var email = $("fEmail").value.trim(), pin = $("fPin").value.trim(), err = $("fErr"), btn = $("fMasuk");
+    if (!email || !pin) { err.textContent = "Isi email dan PIN akun Web BK-mu."; (email ? $("fPin") : $("fEmail")).focus(); return; }
+    if (!/^\d{6}$/.test(pin)) { err.textContent = "PIN terdiri dari 6 angka."; $("fPin").focus(); return; }
+    if (!WEB) { err.textContent = "Login belum tersambung. Hubungi guru BK."; return; }
+    err.textContent = ""; btn.disabled = true; btn.lastChild.textContent = "Memeriksa…";
+    webApi("login", { email: email, pin: pin }).then(function (d) {
+      if (!d || !d.ok) { err.textContent = (d && d.error) || "Email atau PIN belum cocok."; $("fPin").value = ""; $("fPin").focus(); return; }
+      simpanSesi({ token: d.token, nama: d.nama, kelas: d.kelas }); renderWho(); show("menu");
+    }).catch(function () { err.textContent = "Koneksi bermasalah. Cek internetmu, lalu coba lagi."; })
+      .then(function () { btn.disabled = false; btn.lastChild.textContent = "Masuk"; });
   }
-  function gantiNama() { var s = siswa() || {}; $("fNama").value = s.nama || ""; $("fKelas").value = s.kelas || ""; $("fAbsen").value = s.absen || ""; show("identitas"); }
 
   /* refleksi */
   function startRef() { deck = shuffle(window.DECKS[KEY].c); i = 0; done = 0; jawaban = []; show("play"); card(); }
@@ -148,8 +176,8 @@
   document.addEventListener("DOMContentLoaded", function () {
     if (!KEY) { if ($("cats")) beranda(); return; }
     if (!window.DECKS[KEY]) { document.body.textContent = "Bab tidak ditemukan."; return; }
-    $("fIdent").addEventListener("submit", simpanIdentitas);
-    document.querySelectorAll(".ganti").forEach(function (b) { b.onclick = gantiNama; });
+    $("fIdent").addEventListener("submit", masuk);
+    document.querySelectorAll(".ganti").forEach(function (b) { b.onclick = function () { keluar(); }; });
     $("goRef").onclick = startRef; $("goKuis").onclick = kuis;
     $("done").onclick = function () { selesaiKartu(false); };
     $("skip").onclick = function () { selesaiKartu(true); };
