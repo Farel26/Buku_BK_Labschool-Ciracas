@@ -17,6 +17,7 @@
 
   /* nama + Keluar di menu atas */
   function navAkun() {
+    setTimeout(function () { try { window.dispatchEvent(new Event("bk-akun")); } catch (e) { } }, 0);
     var ul = document.querySelector(".nav ul"); if (!ul) return;
     var li = document.getElementById("navAkun");
     var s = baca();

@@ -6,7 +6,7 @@
 <title>Kartu Refleksi & Kuis BK Kelas 7 · SMP Labschool Ciracas</title>
 <meta name="description" content="Game kartu refleksi dan tantangan kuis pendamping Buku Bimbingan dan Konseling Kelas 7 SMP Labschool Ciracas.">
 <link rel="preload" href="fonts/lilita-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261211a">
+<link rel="stylesheet" href="style.css?v=20261211b">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -33,6 +33,16 @@
     </div>
     <figure class="shutter"><img src="img/siswa-2026-10.webp" alt="Empat siswa SMP Labschool Ciracas berseragam putih biru melambaikan tangan dengan gembira" width="1200" height="1109"></figure>
   </div>
+</section>
+
+<section class="wrap progres" id="progres" hidden aria-labelledby="judul-progres">
+  <div class="kepala"><h2 id="judul-progres">Progres belajarmu</h2><span id="pgAngka"></span></div>
+  <div class="pg-bar" id="pgBar" role="progressbar" aria-label="Permainan selesai" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><i id="pgIsi"></i></div>
+  <p id="pgPesan" class="pg-pesan" aria-live="polite"></p>
+  <div class="pg-scroll"><table class="pg-tabel">
+    <thead><tr><th scope="col">Bab</th><th scope="col">Kartu Refleksi</th><th scope="col">Tantangan Kuis</th><th scope="col"><span class="sr">Aksi</span></th></tr></thead>
+    <tbody id="pgTabel"></tbody>
+  </table></div>
 </section>
 
 <section class="wrap bab" id="bab" aria-labelledby="judul-bab">
@@ -139,8 +149,9 @@
     <div class="akhir"><span>© 2026 Tim Bimbingan dan Konseling SMP Labschool Ciracas</span><a class="btn" href="#">Ke atas</a></div>
   </div>
 </footer>
-<script src="config.js?v=20261211a"></script>
-<script src="akun.js?v=20261211a"></script>
+<script src="config.js?v=20261211b"></script>
+<script src="akun.js?v=20261211b"></script>
+<script src="progres.js?v=20261211b"></script>
 <script src="halaman.js"></script>
 <script src="panduan.js?v=20261209a" defer></script>
 <script src="panduan-buku.js?v=20261211a" defer></script>

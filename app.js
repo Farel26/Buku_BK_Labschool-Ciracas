@@ -51,13 +51,25 @@
     payload.nama = s.nama; payload.kelas = s.kelas; payload.absen = "";
     if (!/^7/.test(String(s.kelas))) { statusEl.className = "status wait"; statusEl.textContent = "Kamu bukan siswa kelas 7, jadi hasil ini tidak dicatat. Tetap boleh main, ya!"; return; }
     payload.bab = window.DECKS[KEY].b + " · " + window.DECKS[KEY].n; payload.babKey = KEY;
+    payload.token = s.token;
     if (!URL_OK) { statusEl.className = "status no"; statusEl.textContent = "Belum terhubung ke spreadsheet guru BK. Jawabanmu tidak terkirim."; return; }
     statusEl.className = "status wait"; statusEl.textContent = "Mengirim ke guru BK…";
     fetch(CFG.SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) })
       .then(function (r) { return r.json(); })
       .then(function (res) {
-        if (res && res.ok) { statusEl.className = "status ok"; statusEl.textContent = "Terkirim ke guru BK. Terima kasih!"; }
-        else throw new Error(res && res.error || "gagal");
+        if (res && res.ok) {
+          statusEl.className = "status ok"; statusEl.textContent = "Terkirim ke guru BK. Terima kasih!";
+          try { window.dispatchEvent(new Event("bk-terkirim")); } catch (e) { }
+          return;
+        }
+        if (res && res.auth === false) {
+          statusEl.className = "status no";
+          statusEl.innerHTML = "Sesi login-mu sudah berakhir, jadi hasil ini belum terkirim. <button class='linkbtn' type='button'>Masuk lagi</button>";
+          statusEl.querySelector("button").onclick = function () { keluar("Masuk lagi, lalu ulangi permainannya, ya."); };
+          return;
+        }
+        if (res && res.error && !/^gagal$/.test(res.error)) { statusEl.className = "status no"; statusEl.textContent = res.error; return; }
+        throw new Error("gagal");
       })
       .catch(function () {
         statusEl.className = "status no";

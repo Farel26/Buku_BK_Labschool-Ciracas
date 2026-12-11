@@ -87,3 +87,15 @@ window.BK_CONFIG = {
 - Siswa diberi tahu di layar bahwa jawabannya dikirim ke guru BK.
 - Refleksi bisa memuat cerita pribadi. Kalau ada jawaban yang mengkhawatirkan, tindak lanjuti lewat layanan konseling.
 - Alamat `/exec` di `config.js` bisa dilihat orang lain karena repository publik. Server hanya menerima data dengan format yang benar, tetapi tetap periksa spreadsheet secara berkala.
+
+## Login akun Web BK dan dashboard progres (Desember 2026)
+
+- Siswa masuk dengan **email + PIN akun Web BK Labscira** (beranda dan halaman bab).
+- Beranda menampilkan **Progres belajarmu**: status Kartu Refleksi dan Tantangan Kuis untuk tiap bab.
+- `Code.gs` versi 2 memeriksa token login ke Web BK, lalu memakai nama dan kelas dari akun.
+
+Cara memperbarui server setelah `Code.gs` berubah:
+1. Buka spreadsheet guru BK → **Ekstensi → Apps Script**, ganti seluruh isi `Code.gs` dengan file di repo ini, simpan.
+2. Pilih fungsi **setup** → **Jalankan** → izinkan akses baru (layanan eksternal).
+3. **Terapkan → Kelola deployment** → ikon pensil → **Versi: Versi baru** → **Terapkan**. URL `/exec` tetap sama.
+4. Cek: buka URL `/exec` di browser, harus muncul `"versi":2`.
